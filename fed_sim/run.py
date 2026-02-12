@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader, Subset
 
 from .client import FederatedClient
 from .config import ExperimentConfig
-from .data import load_organamnist_10pct
+from .data import load_organamnist_subset
 from .model import LeNet5V
 from .partition import dirichlet_noniid_partition
 from .server import FedAvgServer
@@ -65,7 +65,12 @@ def _split_indices(n: int, train_frac: float, val_frac: float, seed: int):
 
 def build_clients(cfg: ExperimentConfig, device: torch.device):
     """Load data, partition by Dirichlet non-IID, create client DataLoaders."""
-    dataset = load_organamnist_10pct(root="./data", seed=cfg.seed, download=True)
+    dataset = load_organamnist_subset(
+        root="./data",
+        seed=cfg.seed,
+        fraction=cfg.data_fraction,
+        download=True,
+    )
 
     LOGGER.info(
         "Loaded OrganAMNIST subset: n=%d (fraction=%.2f)",

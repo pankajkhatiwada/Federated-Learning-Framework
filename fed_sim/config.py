@@ -6,7 +6,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class ExperimentConfig:
     dataset: str = "organamnist"
-    data_fraction: float = 0.10
+    data_fraction: float = 1.0
 
     num_clients: int = 20
     dirichlet_alpha: float = 0.5
@@ -21,8 +21,8 @@ class ExperimentConfig:
     lr: float = 0.03
     momentum: float = 0.9  # PyTorch SGD default
 
-    communication_rounds: int = 60
-    local_steps_per_round: int = 5
+    communication_rounds: int = 50
+    local_steps_per_round: int = 3
     pretrain_iterations: int = 150
 
     use_kd: bool = False

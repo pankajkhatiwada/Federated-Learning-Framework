@@ -3,7 +3,7 @@ from __future__ import annotations
 """Dataset utilities.
 
 This module loads MedMNIST OrganAMNIST and constructs a single tensor dataset.
-We follow `implementation.md` by using only 10% of the full dataset.
+The fraction of the dataset to use is configurable (default 10% per implementation.md).
 """
 
 from dataclasses import dataclass
@@ -50,8 +50,14 @@ def _to_tensor_labels(labels: np.ndarray) -> torch.Tensor:
     return torch.from_numpy(y).to(torch.long)
 
 
-def load_organamnist_10pct(*, root: str, seed: int, download: bool = True) -> TensorDataset:
-    """Load OrganAMNIST (train+val+test combined) and take a 10% subset.
+def load_organamnist_subset(
+    *,
+    root: str,
+    seed: int,
+    fraction: float = 0.10,
+    download: bool = True,
+) -> TensorDataset:
+    """Load OrganAMNIST (train+val+test combined) and take a subset.
 
     We intentionally merge the official splits first, because we later apply the
     per-client 40/30/30 split as part of the FL simulation.
@@ -79,8 +85,10 @@ def load_organamnist_10pct(*, root: str, seed: int, download: bool = True) -> Te
     y = _to_tensor_labels(labels)
 
     n_total = int(y.shape[0])
-    # 10% usage as specified in the experiment description.
-    n_keep = max(1, int(round(n_total * 0.10)))
+    if not (0.0 < float(fraction) <= 1.0):
+        raise ValueError("fraction must be in (0, 1]")
+
+    n_keep = max(1, int(round(n_total * float(fraction))))
 
     g = torch.Generator().manual_seed(seed)
     perm = torch.randperm(n_total, generator=g)[:n_keep]
